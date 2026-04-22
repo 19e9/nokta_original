@@ -10,17 +10,18 @@
 
 The following files are the backbone of the project. Contributors MUST NOT modify them. CI enforces this.
 
-- `.github/workflows/` — CI pipeline. Modifying this breaks the ratchet. Only maintainer can edit.
-- `scripts/section_score.py` — The scoring engine. Changing this would let PRs game the metric.
-- `checklists/*.yml` — Scoring rubrics. These define truth. Only maintainer edits.
-- `app.json` — Expo app identity. Changing this breaks builds for everyone.
-- `tsconfig.json` — TypeScript strictness settings. Loosening these defeats type safety.
-- `babel.config.js` — Transpilation config. Touching this causes phantom build errors.
-- `.eslintrc.js` — Lint rules. These are hard gates in CI; changing them bypasses quality control.
-- `package.json` — Only maintainer may add/remove dependencies. Contributors propose via issue.
+- `.github/workflows/` — **Reason:** Contains CI/CD logic and the ratchet scoring engine. Modifying this allows bypassing quality gates.
+- `scripts/section_score.py` — **Reason:** The scoring engine itself. If editable, contributors could "game" the metrics.
+- `checklists/*.yml` — **Reason:** These define the "truth" for scoring. Only maintainers can change requirements.
+- `app.json` — **Reason:** Expo identity and build config. Changes cause binary mismatches and build failures.
+- `tsconfig.json` — **Reason:** Enforces strict typing. Loosening this would degrade code quality across the repo.
+- `babel.config.js` — **Reason:** Core transpilation rules. Modifications can cause subtle, hard-to-debug runtime errors.
+- `.eslintrc.js` — **Reason:** Hard quality gates for code style. Bypassing this leads to unreadable code.
+- `package.json` — **Reason:** Manages dependencies. Unauthorized packages add security risks and bundle bloat.
+- `jest.config.js` — **Reason:** The test harness configuration. Modifying this could skip failing tests.
+- `src/mocks/` — **Reason:** Essential for deterministic testing in CI without real LLM costs.
 
-**Why:** Karpathy's pattern works because infrastructure is fixed and only the editable surface changes. These files are the fixed infrastructure. Everything else is the editable surface.
-
+**Why:** Karpathy's pattern works because infrastructure is fixed and only the editable surface changes. These files are the fixed infrastructure that ensures the "Ratchet" (score never drops) rule is technically enforced.
 ---
 
 ## 1. IDENTITY
@@ -232,6 +233,10 @@ Acceptance Criteria:
 - GIVEN user taps FAB and types "drone delivery" WHEN user presses send THEN new DOT idea created and chat opens
 - GIVEN user long-presses idea WHEN delete confirmed THEN idea removed from list and storage
 
+#### Edge Cases (Uç Durumlar)
+- **Limit Uyarısı:** Sistemde izin verilenden (örn: 50) fazla fikir (idea) olduğunda, yeni fikir eklemek engellenmeli ve kullanıcıya eski fikirleri silmesi gerektiğine dair limit uyarısı (Toast veya Alert) gösterilmelidir.
+- **Depolama Hatası:** Cihazda depolama alanı dolduğunda, uygulama çökmek yerine `AsyncStorage` hatalarını yakalamalı (catch) ve kullanıcıya yer açmasını söyleyen açıklayıcı bir hata göstermelidir.
+
 ### Screen 2: Idea Chat (Refinement) — `app/idea/[id].tsx`
 
 SMS-style chat where the system guides refinement.
@@ -246,6 +251,9 @@ Acceptance Criteria:
 - GIVEN maturity PARAGRAPH WHEN user views chat THEN SpecPreviewButton visible
 - GIVEN user closes/reopens chat WHEN messages existed THEN all messages restored
 
+#### Edge Cases (Uç Durumlar)
+- **Offline Durumu ve Retry:** Kullanıcı mesaj gönderdiğinde internet kopuksa veya LLM servisine ulaşılamazsa (Timeout vs.), mesajlaşma ekranı çökmemelidir. Mesaj gönderilemedi (failed) state olarak işaretlenmeli, arayüzde bir hata ikonu gösterilmeli ve kullanıcıya "Tekrar Dene (Retry)" şansı sunularak işlem sıraya alınmalıdır.
+
 ### Screen 3: Idea Spec Card — `app/idea/spec/[id].tsx`
 
 Read-only structured spec view.
@@ -258,6 +266,9 @@ Acceptance Criteria:
 - GIVEN PAGE maturity WHEN spec opens THEN all 6 fields populated
 - GIVEN LINE maturity WHEN spec opens THEN available fields show, rest show placeholder
 - GIVEN user taps share WHEN spec exists THEN formatted text copied with success toast
+
+#### Edge Cases (Uç Durumlar)
+- **Çok Uzun Fikir / Metinler (Sparks):** Kullanıcı başlangıç fikri (spark) olarak ya da LLM'e cevap verirken yüzlerce kelimelik, beklenmedik uzunlukta bir metin girdiyse, listeleme veya detay kartlarındaki UI kırılmamalıdır. Ekranlarda `ScrollView` kullanımı veya kısıtlayıcı yapıların (örn: `numberOfLines` gibi React Native component özellikleri) bulunması zorunludur.
 
 ---
 

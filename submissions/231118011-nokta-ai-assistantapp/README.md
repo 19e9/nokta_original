@@ -122,7 +122,7 @@ Expo Go test linki:
 
 
 
-[Buraya Expo linki eklenecek.
+[Expo linki
 ](https://expo.dev/accounts/farukkemree/projects/nokta-ai-assistant/builds/a8c55ed3-6aaf-4b48-986f-17ac991c0eef)
 
 
@@ -134,7 +134,7 @@ Expo Go test linki:
 
 
 
-[Buraya demo video linki eklenecek.
+[demo video linki
 ](https://youtu.be/8_deyTErNjA)
 
 

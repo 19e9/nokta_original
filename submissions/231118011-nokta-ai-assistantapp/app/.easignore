@@ -1,0 +1,12 @@
+﻿node_modules
+.expo
+.git
+.vscode
+android
+ios
+dist
+web-build
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log

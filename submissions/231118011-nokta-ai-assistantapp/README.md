@@ -122,8 +122,8 @@ Expo Go test linki:
 
 
 
-Buraya Expo linki eklenecek.
-
+[Buraya Expo linki eklenecek.
+](https://expo.dev/accounts/farukkemree/projects/nokta-ai-assistant/builds/a8c55ed3-6aaf-4b48-986f-17ac991c0eef)
 
 
 \## Demo Video Linki
@@ -134,8 +134,8 @@ Buraya Expo linki eklenecek.
 
 
 
-Buraya demo video linki eklenecek.
-
+[Buraya demo video linki eklenecek.
+](https://youtu.be/8_deyTErNjA)
 
 
 \## APK

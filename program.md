@@ -10,14 +10,15 @@
 
 The following files are the backbone of the project. Contributors MUST NOT modify them. CI enforces this.
 
-- `.github/workflows/` — CI pipeline. Modifying this breaks the ratchet. Only maintainer can edit.
-- `scripts/section_score.py` — The scoring engine. Changing this would let PRs game the metric.
-- `checklists/*.yml` — Scoring rubrics. These define truth. Only maintainer edits.
-- `app.json` — Expo app identity. Changing this breaks builds for everyone.
-- `tsconfig.json` — TypeScript strictness settings. Loosening these defeats type safety.
-- `babel.config.js` — Transpilation config. Touching this causes phantom build errors.
-- `.eslintrc.js` — Lint rules. These are hard gates in CI; changing them bypasses quality control.
-- `package.json` — Only maintainer may add/remove dependencies. Contributors propose via issue.
+- `.github/workflows/`: CI pipeline. Modifying this breaks the ratchet. Only maintainer can edit.
+- `scripts/section_score.py`: The scoring engine. Changing this would let PRs game the metric.
+- `checklists/*.yml`: Scoring rubrics. These define truth. Only maintainer edits.
+- `app.json`: Expo app identity. Changing this breaks builds for everyone.
+- `tsconfig.json`: TypeScript strictness settings. Loosening these defeats type safety.
+- `babel.config.js`: Transpilation config. Touching this causes phantom build errors.
+- `.eslintrc.js`: Lint rules. These are hard gates in CI; changing them bypasses quality control.
+- `package.json`: Only maintainer may add/remove dependencies. Contributors propose via issue.
+- `jest.config.js`: Test harness config. Essential for preventing CI circumvention.
 
 **Why:** Karpathy's pattern works because infrastructure is fixed and only the editable surface changes. These files are the fixed infrastructure. Everything else is the editable surface.
 
@@ -475,6 +476,7 @@ Golden flow tests (Jest + React Native Testing Library):
 
 ## 9. THE RATCHET LOOP
 
+The ratchet is the core quality enforcement mechanism of Nokta. Every PR must improve or maintain the current score. The score never drops. This is not a suggestion — it is a hard constraint enforced by CI.
 ```
 Push code → PR opened
     ↓
@@ -497,23 +499,84 @@ New baseline established
 
 **Score never drops. This is the ratchet.**
 
-Merge queue: one PR at a time. After merge, remaining PRs re-run against new main.
+### Why the Ratchet?
 
-Fail message posted as PR comment with gate results + score comparison + action required.
+Traditional code review relies on human judgment, which is slow, inconsistent, and unavailable at 3am. The ratchet replaces subjective review with an objective metric. If your change improves the product, it merges. If it doesn't, it doesn't. No negotiation, no exceptions.
 
-**Queue enforcement details:**
-- The active PR is treated as the lock holder; maintainers never merge around it.
-- Waiting PRs automatically receive a fresh CI run after the lock holder merges.
-- Manual overrides are forbidden; skipping the queue would break the ratchet math.
+This pattern is inspired by Karpathy's autoresearch model: a single measurable scalar drives all contribution decisions. Contributors compete to improve the same number. The highest score wins.
 
-**Rerun + rescore protocol:**
-1. Pull latest main, rebase, and resolve conflicts locally.
-2. Re-run hard gates locally to catch failures faster than CI.
-3. Push fixes; the sticky CI comment refreshes its section score delta table in-place.
+### Merge Queue
+
+One PR merges at a time. After a merge, all waiting PRs receive a fresh CI run against the new baseline.
+
+Rules:
+- The active PR is the lock holder. No PR jumps the queue.
+- Waiting PRs must not modify the same sections as the lock holder — this causes merge conflicts that reset the queue.
+- Manual overrides by maintainers are forbidden. Skipping the queue breaks the ratchet math for all waiting PRs.
+- If two PRs target the same section, the first to merge sets the new baseline. The second must beat it.
+
+### What Triggers a CI Run
+
+| Event | CI Triggered? |
+|---|---|
+| PR opened | ✅ Yes |
+| New commit pushed to PR branch | ✅ Yes |
+| PR base branch updated (merge queue) | ✅ Yes |
+| PR comment added | ❌ No |
+| PR description edited | ❌ No |
+| Draft PR converted to ready | ✅ Yes |
 
 Every `git push` re-triggers CI. Fix → push → wait.
 
+### Rerun + Rescore Protocol
+
+If your PR is rejected, follow these steps:
+
+1. Read the CI comment carefully. It lists which checklist items failed and the score delta.
+2. Pull the latest main to check if someone else merged and raised the baseline: `git fetch origin && git rebase origin/main`
+3. Fix the failing items in `program.md` or your spec file.
+4. Re-run the score locally before pushing: `python scripts/section_score.py --section <N>`
+5. Push the fix: `git push origin <your-branch>`
+6. CI re-runs automatically. The sticky comment in the PR refreshes in place — no new comment is posted.
+
+Do not close and reopen the PR. Push to the same branch. The CI comment updates automatically.
+
+### Score Delta Table
+
+Every CI run posts a score table to the PR comment:
+
+| Section | main score | PR score | Delta | Status |
+|---|---|---|---|---|
+| Section 03 | 72 | 85 | +13 | ✅ |
+| Section 09 | 60 | 60 | 0 | ✅ |
+| Section 12 | 45 | 40 | -5 | ❌ |
+
+A PR passes only if **all modified sections** have delta ≥ 0. A single section dropping is enough to reject the entire PR.
+
+### Baseline Reset Policy
+
+The baseline (main branch score) is sacred. It can only move up, never down. If a bug in the scoring script causes an artificially high score to be merged, the maintainer may issue a baseline correction — but this requires a public issue and a maintainer-signed commit. Contributors are notified via PR comments on all open PRs.
+
+### Anti-Patterns That Break the Ratchet
+
+- **Deleting content to game the score** — removing sections or checklist items that you cannot improve will lower your score, not raise it.
+- **Adding TODO placeholders** — `> TODO:` lines are penalized by the scoring script. Never leave them in.
+- **Copying from main verbatim** — a PR that does not change anything scores identically to main (delta = 0). Delta 0 passes, but wastes a queue slot.
+- **Opening multiple PRs for the same section** — only one can merge. The rest must rebase and beat the new baseline.
+```
+
 ---
+
+## PR için:
+
+Branch adı:
+```
+section/09-ratchet-loop
+```
+
+Commit mesajı:
+```
+docs(section-09): expand ratchet loop with merge queue and rerun protocol
 
 ## 10. CONTRIBUTION PROTOCOL
 
@@ -573,17 +636,20 @@ docs(mobile-md): improve LLM contract section
 - **Zustand** only. All global state in `src/features/idea/store.ts`
 - Components access via hooks (`useIdeaStore`)
 - Direct AsyncStorage from components is FORBIDDEN
+> **Why:** Keeping state management localized to Zustand prevents prop-drilling and ensures our synchronous UI does not tangle with the asynchronous nature of AsyncStorage.
 
 ### Component Boundaries
 - Idea components: `src/features/idea/components/`
 - Screen files (`app/`): thin wrappers, no business logic
 - Shared UI: `src/components/ui/`
+> **Why:** Feature-sliced design limits the blast radius of changes. Screen files merely coordinate routing and composing feature components.
 
 ### Service Layer
 - LLM: `src/services/llm.ts` (single entry point)
 - Storage: `src/features/idea/services/storage.ts`
 - Components never call AsyncStorage or LLM directly
 - Services are pure functions, no React hooks
+> **Why:** Abstracting side-effects (LLM network calls, local file system) into a service layer ensures UI components remain pure and highly testable.
 
 ### Naming
 - Files: `kebab-case.ts` / `.tsx`
@@ -592,11 +658,13 @@ docs(mobile-md): improve LLM contract section
 - Types: `PascalCase`
 - Constants: `UPPER_SNAKE_CASE`
 - Tests: `<name>.test.ts(x)`, co-located in `__tests__/`
+> **Why:** Strict naming conventions remove cognitive overhead during code review and code generation by agents.
 
 ### Forbidden
 - No module-level `let`
 - No singletons with mutable state
 - No `window` / `global` assignments
+> **Why:** Global mutable state causes test pollution and makes tracking data flow impossible in a React hooks environment.
 
 ---
 
@@ -633,6 +701,23 @@ test("user can create a new idea from spark", async () => {
 
 ### Test Location
 Co-located: `src/features/idea/components/__tests__/IdeaCard.test.tsx`
+
+---
+
+## 13. AUTONOMOUS REVIEW & HUMAN-IN-THE-LOOP
+
+The project uses an LLM-powered reviewer to scale evaluation beyond regex-based CI gates. This reviewer ensures contributors align with the "Spirit of Nokta" as defined in this document.
+
+### Agent Reviewer
+- **Function**: Re-reads the entire `program.md` and evaluates PR diffs for philosophical compliance.
+- **Threshold**: Confidence scores ≥ 90% trigger autonomous merges (if hard gates pass).
+- **Feedback**: Every PR receives a high-quality feedback paragraph from the agent.
+
+### Decision Ledger
+- **Location**: `scripts/pr_decision_ledger.yml`
+- **Purpose**: Records all AI evaluations and subsequent human overrides.
+- **Persistence**: Once a human overrides or confirms an agent decision, that logic is codified into the ledger to guide future agent behaviors.
+- **Transparency**: All contributors can view the ledger to understand why specific architectural or philosophical decisions were made.
 
 ---
 

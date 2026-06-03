@@ -1,77 +1,78 @@
 # 🏆 Nokta Leaderboard
 
-This leaderboard tracks all evaluated implementation contributions (Path C). Scores are automatically calculated by CI based on:
+This leaderboard tracks all contributions to the Nokta project across all paths.
 
-- **TypeScript** (20pt) — Zero compilation errors
-- **ESLint** (20pt) — Zero linting errors
-- **Tests** (20pt) — All tests passing
-- **Bundle Size** (20pt) — JS bundle < 2MB
-- **Dependencies** (10pt) — No unauthorized changes
-- **Golden Flows** (10pt) — Integration tests passing
-
-**Total:** 100 points maximum
+- **Path A/B (Foundation):** Spec & docs contributions scored against `program.md` checklists.
+- **Path C (Implementation):** Code contributions scored by CI hard gates (max 100pt).
 
 ---
 
 ## Current Leaders
 
-| Rank | Contributor | Total Score | PRs | Best PR | Latest |
-|------|-------------|-------------|-----|---------|--------|
-| - | - | - | - | - | - |
+| Rank | Contributor | Merged PRs | Total PRs | Status |
+|------|-------------|------------|-----------|--------|
+| 🥇 | @Yilmazurun | 1 | 3 | ✅ MERGED |
+| 🥇 | @Sudeyazicii | 1 | 1 | ✅ MERGED |
+| 🥇 | @eraycubukcu | 1 | 1 | ✅ MERGED |
+| 🥇 | @bahri00 | 1 | 1 | ✅ MERGED |
+| 🥇 | @cerenazr | 1 | 1 | ✅ MERGED |
+| 🥇 | @zeynepyardimci | 1 | 1 | ✅ MERGED |
+| 🥇 | @MOHAMMEDALMASHHOR | 1 | 1 | ✅ MERGED |
+| 🏅 | @Akbulut55 | 0 | 2 | 📝 REVIEWED |
+| 🏅 | @begumhandan | 0 | 2 | 📝 REVIEWED |
+| 🏅 | @umitefe00 | 0 | 3 | 📝 REVIEWED |
+| 🏅 | @Utkuuzun14 | 0 | 2 | 📝 REVIEWED |
+| 🏅 | @mehmetalisahingm | 0 | 2 | 📝 REVIEWED |
+| 🏅 | @Ali8183 | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @farukkemree | 0 | 2 | 📝 REVIEWED |
+| 🏅 | @Huseyinyagmur | 0 | 2 | 📝 REVIEWED |
+| 🏅 | @zeynepbakirman | 0 | 3 | 📝 REVIEWED |
+| 🏅 | @ceydasaricelik | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @ahmettngz | 0 | 3 | 📝 REVIEWED |
+| 🏅 | @kardelennbal | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @Bbusenur | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @Hakan-grsy | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @huseyinbaranisik | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @RebrarC | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @elcinx | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @beyzaguldemir | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @aatesoglu | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @Miku-erm | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @yigittozdemirr | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @MsahinSft | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @musontra | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @sengka | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @esmaotur | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @aybukeet | 0 | 1 | 📝 REVIEWED |
+| 🏅 | @ParzivalSANN | 0 | 1 | 📝 REVIEWED |
 
-*No submissions yet. Be the first!*
-
----
-
-## All Submissions
-
-| PR | Contributor | Total | Obj | Subj | Verdict | Type | TS | Lint | Test | Bundle | Golden | Date |
-|----|-------------|-------|-----|------|---------|------|----|----|------|--------|--------|------|
-
-*No submissions yet.*
-
-### Column Legend
-
-- **Total**: Total score (Objective + Subjective, max 100pt)
-- **Obj**: Objective score from hard gates + golden flows (max 80pt)
-- **Subj**: Subjective score from human review (max 20pt, only for human-reviewed PRs)
-- **Verdict**: ✅ AUTO (auto-merged), ⏸️ REVIEW (needs human review), ❌ FAIL (rejected)
-- **Type**: 🤖 (auto-merged) or 👤 (human-reviewed)
-- **TS/Lint/Test/Bundle/Golden**: Individual gate status (✅ pass, ⚠️ partial, ❌ fail)
+> **📝 REVIEWED** = PR was evaluated by the Autonomous Reviewer Agent. Section was already completed on `main`, so the PR was closed with feedback. Contributors are encouraged to resubmit for open sections or Path C work.
 
 ---
 
 ## Scoring Rules
 
-- **Hard Gates:** TypeScript, ESLint, Tests, Bundle Size must PASS (no ❌) for PR to be eligible for review
-- **Verdict:**
-  - ✅ **PASS** — Eligible for human review (may be merged)
-  - ❌ **FAIL** — One or more hard gates failed (must fix and resubmit)
-- **Leaderboard Ranking:** Based on highest total score achieved in any single PR
-- **Multiple PRs:** Contributors can submit multiple PRs; only the best score counts for ranking
+- **Path A/B (Foundation):** Evaluated against `program.md` section checklists using `section_score.py`.
+- **Path C (Code):** TypeScript, ESLint, Tests, and Bundle Size must PASS.
+- **Leaderboard Ranking:** Merged PRs rank first, then by total PR count.
 
 ---
 
 ## How to Contribute
 
-See [README.md](README.md#path-c--implement-code-from-specs-implementation) for Path C instructions.
+See [README.md](README.md#how-to-contribute) for Path A, B, and C instructions.
 
-1. Read an approved spec (`program.md` or `specs/*.md`)
-2. Implement the feature exactly as specified
-3. Run hard gates locally before opening PR
-4. Open PR to `submissions` branch
-5. CI runs evaluation and posts scorecard
-6. If PASS, wait for maintainer review
-7. If FAIL, fix issues and push again
+1. **Path A/B**: Improve the spec/docs to reach higher section scores.
+2. **Path C**: Implement features based on the approved spec.
 
 ---
 
-**Last Updated:** Never (initial template)
+**Last Updated:** 2026-04-03 08:00 UTC
 
-**Total Contributors:** 0
+**Total Contributors:** 34
 
-**Total Submissions:** 0
+**Total PRs Evaluated:** 51
 
 ---
 
-🤖 Auto-generated by Nokta Evaluation CI
+🤖 Auto-generated by Nokta Autonomous Reviewer Agent
